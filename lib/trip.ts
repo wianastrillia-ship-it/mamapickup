@@ -23,20 +23,20 @@ export type Trip = {
 };
 
 export const SAMPLE_TRIP: Trip = {
-  childName: "Anak contoh",
-  school: "Sekolah Contoh",
-  destination: "Rumah (contoh)",
+  childName: "Sample child",
+  school: "Sample School",
+  destination: "Home (sample)",
   partner: {
     name: "Maya Lestari",
-    vehicle: "Skuter contoh",
+    vehicle: "Sample scooter",
     plate: "B 4821 XYZ",
-    verifiedLabel: "Contoh data",
+    verifiedLabel: "Sample data",
   },
   steps: [
-    { status: "picked_up", label: "Dijemput dari sekolah", done: true },
-    { status: "on_the_way", label: "Dalam perjalanan", done: true },
-    { status: "arrived", label: "Tiba di rumah", done: false },
-    { status: "handed_over", label: "Diserahkan", done: false },
+    { status: "picked_up", label: "Picked up from school", done: true },
+    { status: "on_the_way", label: "On the way", done: true },
+    { status: "arrived", label: "Arrived at home", done: false },
+    { status: "handed_over", label: "Handed over", done: false },
   ],
   handoverCode: "4821",
 };
