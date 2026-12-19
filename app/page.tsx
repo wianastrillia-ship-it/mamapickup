@@ -107,6 +107,32 @@ export default function Home() {
             ))}
           </ol>
         </section>
+
+        <section
+          aria-labelledby="handover-heading"
+          className="rounded-3xl border border-[#f0e5d9] bg-white p-5 shadow-[0_8px_24px_rgba(74,49,26,0.07)] sm:p-6"
+        >
+          <h2
+            id="handover-heading"
+            className="text-lg font-semibold text-[#342a22]"
+          >
+            Handover code
+          </h2>
+          <p
+            aria-label={`Handover code: ${SAMPLE_TRIP.handoverCode}`}
+            className="mt-4 flex justify-center gap-5 text-4xl font-bold text-[#493a2e]"
+          >
+            {SAMPLE_TRIP.handoverCode.split("").map((digit, index) => (
+              <span key={`${digit}-${index}`} aria-hidden="true">
+                {digit}
+              </span>
+            ))}
+          </p>
+          <p className="mt-4 text-sm leading-relaxed text-[#897969]">
+            Give this code only to the adult receiving the child. The driver
+            must ask for it before handing the child over.
+          </p>
+        </section>
       </div>
     </main>
   );
