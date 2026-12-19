@@ -1,3 +1,4 @@
+import SafetyActions from "@/components/SafetyActions";
 import { SAMPLE_TRIP } from "@/lib/trip";
 
 const stepLabels = {
@@ -9,7 +10,7 @@ const stepLabels = {
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-[#fff9f2] px-5 py-8 text-[#342a22] sm:py-12">
+    <main className="min-h-screen bg-[#fff9f2] px-5 py-8 pb-32 text-[#342a22] sm:py-12 sm:pb-36">
       <div className="mx-auto flex w-full max-w-md flex-col gap-6">
         <p className="rounded-xl border border-[#f1dfca] bg-[#fff1df] px-4 py-3 text-center text-xs font-medium leading-relaxed text-[#765b40]">
           Prototype concept. All data shown is sample data.
@@ -134,6 +135,7 @@ export default function Home() {
           </p>
         </section>
       </div>
+      <SafetyActions />
     </main>
   );
 }
