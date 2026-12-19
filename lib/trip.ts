@@ -29,7 +29,7 @@ export const SAMPLE_TRIP: Trip = {
   partner: {
     name: "Maya Lestari",
     vehicle: "Sample scooter",
-    plate: "B 4821 XYZ",
+    plate: "B 2307 XYZ",
     verifiedLabel: "Sample data",
   },
   steps: [
