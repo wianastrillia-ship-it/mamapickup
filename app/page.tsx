@@ -1,4 +1,5 @@
 import SafetyActions from "@/components/SafetyActions";
+import AuthButton from "@/components/AuthButton";
 import { SAMPLE_TRIP } from "@/lib/trip";
 import Link from "next/link";
 
@@ -16,6 +17,7 @@ export default function Home() {
         <p className="rounded-xl border border-[#f1dfca] bg-[#fff1df] px-4 py-3 text-center text-xs font-medium leading-relaxed text-[#765b40]">
           Prototype concept. All data shown is sample data.
         </p>
+        <AuthButton />
 
         <header className="space-y-2 px-1">
           <h1 className="text-3xl font-semibold tracking-tight text-[#342a22]">
