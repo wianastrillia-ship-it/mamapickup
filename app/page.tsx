@@ -1,5 +1,6 @@
 import SafetyActions from "@/components/SafetyActions";
 import AuthButton from "@/components/AuthButton";
+import RulesCheck from "@/components/RulesCheck";
 import { SAMPLE_TRIP } from "@/lib/trip";
 import Link from "next/link";
 
@@ -18,6 +19,7 @@ export default function Home() {
           Prototype concept. All data shown is sample data.
         </p>
         <AuthButton />
+        <RulesCheck />
 
         <header className="space-y-2 px-1">
           <h1 className="text-3xl font-semibold tracking-tight text-[#342a22]">
