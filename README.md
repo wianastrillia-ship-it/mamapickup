@@ -17,6 +17,7 @@ As a mother, there are days when I have to trust someone else to bring my child 
 - Handover code
 - Emergency contact button
 - Report a problem form
+- Driver view that checks the handover code (client-side, with a limit of three attempts)
 
 ## How the handover code is meant to work
 
@@ -24,7 +25,6 @@ The adult receiving the child holds the code. The driver asks for it and enters 
 
 ## What is not built yet
 
-- Driver screen that checks the handover code
 - Login
 - Database
 - Real partner and background verification
