@@ -2,7 +2,6 @@
 
 import SafetyActions from "@/components/SafetyActions";
 import AuthButton from "@/components/AuthButton";
-import RulesCheck from "@/components/RulesCheck";
 import { SAMPLE_TRIP } from "@/lib/trip";
 import { useMyTrip } from "@/lib/useMyTrip";
 import Link from "next/link";
@@ -60,7 +59,6 @@ export default function Home() {
           Prototype concept. All data shown is sample data.
         </p>
         <AuthButton />
-        <RulesCheck />
 
         {showTrip ? (
           <>
