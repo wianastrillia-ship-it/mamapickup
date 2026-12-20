@@ -19,8 +19,38 @@ export default function DriverPage() {
   const [code, setCode] = useState("");
   const [handoverError, setHandoverError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [statusUpdateError, setStatusUpdateError] = useState("");
+  const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
 
   const cleanedCode = code.replace(/[\s-]/g, "").toUpperCase();
+
+  async function advanceTripStatus() {
+    if (!trip) {
+      return;
+    }
+
+    const nextStatus =
+      trip.status === "picked_up"
+        ? "on_the_way"
+        : trip.status === "on_the_way"
+          ? "arrived"
+          : null;
+
+    if (!nextStatus) {
+      return;
+    }
+
+    setStatusUpdateError("");
+    setIsUpdatingStatus(true);
+
+    try {
+      await updateDoc(doc(db, "trips", trip.id), { status: nextStatus });
+    } catch {
+      setStatusUpdateError("Could not update the status. Please try again.");
+    } finally {
+      setIsUpdatingStatus(false);
+    }
+  }
 
   async function confirmHandover() {
     if (!trip || trip.status !== "arrived" || cleanedCode.length !== 8) {
@@ -115,6 +145,41 @@ export default function DriverPage() {
             >
               Go to parent view
             </Link>
+          </section>
+        )}
+
+        {state === "ready" && role === "driver" && trip && (
+          <section
+            aria-labelledby="trip-status-heading"
+            className="rounded-3xl border border-[#f0e5d9] bg-white p-5 shadow-[0_8px_24px_rgba(74,49,26,0.07)] sm:p-6"
+          >
+            <h2
+              id="trip-status-heading"
+              className="text-lg font-semibold text-[#342a22]"
+            >
+              Trip status
+            </h2>
+            <p className="mt-4 text-sm font-medium text-[#765b40]">
+              {statusLabels[trip.status] ?? "Unknown trip status"}
+            </p>
+            {(trip.status === "picked_up" || trip.status === "on_the_way") && (
+              <button
+                type="button"
+                onClick={advanceTripStatus}
+                disabled={isUpdatingStatus}
+                className="mt-5 w-full rounded-2xl bg-[#9a7451] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#805d3d] focus:outline-none focus:ring-2 focus:ring-[#9a7451] focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-[#d7cabb] disabled:text-[#fffdfb]"
+              >
+                {trip.status === "picked_up"
+                  ? "Mark as: On the way"
+                  : "Mark as: Arrived at home"}
+              </button>
+            )}
+            {statusUpdateError &&
+              (trip.status === "picked_up" || trip.status === "on_the_way") && (
+                <p role="alert" className="mt-4 text-sm text-[#a33f32]">
+                  {statusUpdateError}
+                </p>
+              )}
           </section>
         )}
 
