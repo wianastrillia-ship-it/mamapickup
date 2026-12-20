@@ -2,25 +2,56 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { SAMPLE_TRIP } from "@/lib/trip";
+import { doc, updateDoc } from "firebase/firestore";
+import AuthButton from "@/components/AuthButton";
+import { db } from "@/lib/firebase";
+import { useMyTrip } from "@/lib/useMyTrip";
 
-const MAX_ATTEMPTS = 3;
+const statusLabels: Record<string, string> = {
+  picked_up: "Picked up from school",
+  on_the_way: "On the way",
+  arrived: "Arrived at home",
+  handed_over: "Handed over",
+};
 
 export default function DriverPage() {
+  const { state, role, trip } = useMyTrip();
   const [code, setCode] = useState("");
-  const [attempts, setAttempts] = useState(0);
-  const [handoverRecorded, setHandoverRecorded] = useState(false);
+  const [handoverError, setHandoverError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const locked = attempts >= MAX_ATTEMPTS;
+  const cleanedCode = code.replace(/[\s-]/g, "").toUpperCase();
 
-  function confirmHandover() {
-    if (code === SAMPLE_TRIP.handoverCode) {
-      setHandoverRecorded(true);
+  async function confirmHandover() {
+    if (!trip || trip.status !== "arrived" || cleanedCode.length !== 8) {
       return;
     }
 
-    setAttempts((currentAttempts) => currentAttempts + 1);
-    setCode("");
+    setHandoverError("");
+    setIsSubmitting(true);
+
+    try {
+      await updateDoc(doc(db, "trips", trip.id), {
+        status: "handed_over",
+        enteredCode: cleanedCode,
+      });
+    } catch (error) {
+      const errorCode =
+        typeof error === "object" &&
+        error !== null &&
+        "code" in error &&
+        typeof error.code === "string"
+          ? error.code
+          : "";
+
+      setHandoverError(
+        errorCode === "permission-denied"
+          ? "That code does not match. Do not hand over the child."
+          : "Something went wrong. Please try again.",
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -34,86 +65,152 @@ export default function DriverPage() {
           <h1 className="text-3xl font-semibold tracking-tight text-[#342a22]">
             Driver view
           </h1>
-          <div>
-            <p className="text-lg font-medium text-[#493a2e]">
-              {SAMPLE_TRIP.childName}
-            </p>
-            <p className="mt-1 text-sm text-[#897969]">
-              {SAMPLE_TRIP.destination}
-            </p>
-          </div>
-        </header>
-
-        <section
-          aria-labelledby={handoverRecorded ? undefined : "handover-heading"}
-          aria-label={handoverRecorded ? "Handover recorded" : undefined}
-          className="rounded-3xl border border-[#f0e5d9] bg-white p-5 shadow-[0_8px_24px_rgba(74,49,26,0.07)] sm:p-6"
-        >
-          {handoverRecorded ? (
-            <div className="flex flex-col items-center py-5 text-center">
-              <span
-                aria-hidden="true"
-                className="flex size-14 items-center justify-center rounded-full bg-[#edf4eb] text-2xl font-semibold text-[#4c7049]"
-              >
-                ✓
-              </span>
-              <p className="mt-4 text-lg font-semibold text-[#4c7049]">
-                Handover recorded
+          {state === "ready" && role === "driver" && trip && (
+            <div>
+              <p className="text-lg font-medium text-[#493a2e]">
+                {trip.childName}
+              </p>
+              <p className="mt-1 text-sm text-[#897969]">
+                {trip.destination}
+              </p>
+              <div className="mt-3 text-sm text-[#897969]">
+                <p className="font-medium text-[#493a2e]">Receiver</p>
+                <p>{trip.receiverName}</p>
+                <p>{trip.receiverPhoneHint}</p>
+              </div>
+              <p className="mt-3 text-sm font-medium text-[#765b40]">
+                {statusLabels[trip.status] ?? "Unknown trip status"}
               </p>
             </div>
-          ) : (
-            <>
-              <h2
-                id="handover-heading"
-                className="text-lg font-semibold text-[#342a22]"
-              >
-                Confirm handover
-              </h2>
-              <label
-                htmlFor="handover-code"
-                className="mt-4 block text-sm leading-relaxed text-[#897969]"
-              >
-                Enter the code from the adult receiving the child
-              </label>
-              <input
-                id="handover-code"
-                type="text"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                maxLength={4}
-                value={code}
-                disabled={locked}
-                onChange={(event) =>
-                  setCode(event.target.value.replace(/\D/g, "").slice(0, 4))
-                }
-                aria-describedby={attempts > 0 ? "handover-feedback" : undefined}
-                aria-invalid={attempts > 0}
-                className="mt-4 w-full rounded-2xl border border-[#e5d8ca] bg-[#faf6f1] px-4 py-4 text-center text-3xl font-bold tracking-[0.6em] text-[#493a2e] outline-none transition focus:border-[#9a7451] focus:ring-2 focus:ring-[#9a7451]/20 disabled:cursor-not-allowed disabled:opacity-60"
-              />
-              {attempts > 0 && (
-                <div
-                  id="handover-feedback"
-                  aria-live="polite"
-                  className="mt-4 space-y-1 text-sm leading-relaxed text-[#a33f32]"
-                >
-                  <p>
-                    That code does not match. Do not hand over the child.
-                  </p>
-                  <p>Attempts left: {MAX_ATTEMPTS - attempts}</p>
-                  {locked && <p>Too many attempts. Contact support.</p>}
-                </div>
-              )}
-              <button
-                type="button"
-                onClick={confirmHandover}
-                disabled={code.length !== 4 || locked}
-                className="mt-5 w-full rounded-2xl bg-[#9a7451] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#805d3d] focus:outline-none focus:ring-2 focus:ring-[#9a7451] focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-[#d7cabb] disabled:text-[#fffdfb]"
-              >
-                Confirm handover
-              </button>
-            </>
           )}
-        </section>
+        </header>
+
+        {state === "loading" && <p className="px-1">Loading...</p>}
+
+        {state === "signed-out" && (
+          <section className="rounded-3xl border border-[#f0e5d9] bg-white p-5 shadow-[0_8px_24px_rgba(74,49,26,0.07)] sm:p-6">
+            <p>Sign in as a driver to use this screen.</p>
+            <div className="mt-4">
+              <AuthButton />
+            </div>
+          </section>
+        )}
+
+        {state === "no-role" && (
+          <p className="px-1">Your account does not have a driver role.</p>
+        )}
+
+        {state === "no-trip" && <p className="px-1">No trip found.</p>}
+
+        {state === "error" && (
+          <p className="px-1">Something went wrong. Please try again.</p>
+        )}
+
+        {state === "ready" && role === "parent" && (
+          <section className="rounded-3xl border border-[#f0e5d9] bg-white p-5 shadow-[0_8px_24px_rgba(74,49,26,0.07)] sm:p-6">
+            <p>You are signed in as a parent.</p>
+            <Link
+              href="/"
+              className="mt-4 inline-block text-sm font-semibold text-[#765b40] underline decoration-[#cdb69d] underline-offset-4 hover:text-[#493a2e]"
+            >
+              Go to parent view
+            </Link>
+          </section>
+        )}
+
+        {state === "ready" && role === "driver" && trip && (
+          <section
+            aria-labelledby={
+              trip.status === "handed_over" ? undefined : "handover-heading"
+            }
+            aria-label={
+              trip.status === "handed_over" ? "Handover recorded" : undefined
+            }
+            className="rounded-3xl border border-[#f0e5d9] bg-white p-5 shadow-[0_8px_24px_rgba(74,49,26,0.07)] sm:p-6"
+          >
+            {trip.status === "handed_over" ? (
+              <div className="flex flex-col items-center py-5 text-center">
+                <span
+                  aria-hidden="true"
+                  className="flex size-14 items-center justify-center rounded-full bg-[#edf4eb] text-2xl font-semibold text-[#4c7049]"
+                >
+                  ✓
+                </span>
+                <p className="mt-4 text-lg font-semibold text-[#4c7049]">
+                  Handover recorded
+                </p>
+              </div>
+            ) : (
+              <>
+                <h2
+                  id="handover-heading"
+                  className="text-lg font-semibold text-[#342a22]"
+                >
+                  Confirm handover
+                </h2>
+                {trip.status !== "arrived" && (
+                  <p className="mt-4 text-sm leading-relaxed text-[#897969]">
+                    Handover is available once the trip status is Arrived.
+                  </p>
+                )}
+                <label
+                  htmlFor="handover-code"
+                  className="mt-4 block text-sm leading-relaxed text-[#897969]"
+                >
+                  Enter the code from the adult receiving the child
+                </label>
+                <input
+                  id="handover-code"
+                  type="text"
+                  inputMode="text"
+                  autoComplete="one-time-code"
+                  value={code}
+                  disabled={trip.status !== "arrived" || isSubmitting}
+                  onChange={(event) => {
+                    setCode(event.target.value);
+                    setHandoverError("");
+                  }}
+                  aria-describedby={
+                    handoverError ? "handover-feedback" : undefined
+                  }
+                  aria-invalid={Boolean(handoverError)}
+                  className="mt-4 w-full rounded-2xl border border-[#e5d8ca] bg-[#faf6f1] px-4 py-4 text-center text-3xl font-bold tracking-[0.6em] text-[#493a2e] outline-none transition focus:border-[#9a7451] focus:ring-2 focus:ring-[#9a7451]/20 disabled:cursor-not-allowed disabled:opacity-60"
+                />
+                {handoverError && (
+                  <p
+                    id="handover-feedback"
+                    role="alert"
+                    className="mt-4 text-sm leading-relaxed text-[#a33f32]"
+                  >
+                    {handoverError}
+                  </p>
+                )}
+                <button
+                  type="button"
+                  onClick={confirmHandover}
+                  disabled={
+                    trip.status !== "arrived" ||
+                    cleanedCode.length !== 8 ||
+                    isSubmitting
+                  }
+                  className="mt-5 w-full rounded-2xl bg-[#9a7451] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#805d3d] focus:outline-none focus:ring-2 focus:ring-[#9a7451] focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-[#d7cabb] disabled:text-[#fffdfb]"
+                >
+                  Confirm handover
+                </button>
+              </>
+            )}
+          </section>
+        )}
+
+        {(state !== "loading" &&
+          state !== "signed-out" &&
+          state !== "no-role" &&
+          state !== "no-trip" &&
+          state !== "error" &&
+          !(
+            (state === "ready" && role === "parent") ||
+            (state === "ready" && role === "driver" && trip)
+          )) && <p className="px-1">Something went wrong. Please try again.</p>}
 
         <Link
           href="/"
