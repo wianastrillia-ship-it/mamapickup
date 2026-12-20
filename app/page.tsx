@@ -1,5 +1,6 @@
 import SafetyActions from "@/components/SafetyActions";
 import { SAMPLE_TRIP } from "@/lib/trip";
+import Link from "next/link";
 
 const stepLabels = {
   picked_up: "Picked up from school",
@@ -134,6 +135,13 @@ export default function Home() {
             must ask for it before handing the child over.
           </p>
         </section>
+
+        <Link
+          href="/driver"
+          className="self-center mb-8 text-sm font-semibold text-[#765b40] underline decoration-[#cdb69d] underline-offset-4 hover:text-[#493a2e]"
+        >
+          Switch to driver view (prototype)
+        </Link>
       </div>
       <SafetyActions />
     </main>
