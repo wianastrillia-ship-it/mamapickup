@@ -6,6 +6,12 @@ Live demo: [mamapickup.vercel.app](https://mamapickup.vercel.app)
 
 **Prototype only. All data is sample data. There are no real drivers, no real children, and no real verification.**
 
+## Demo
+
+A 30-second walkthrough with two accounts: the driver advances the trip, a wrong code is rejected, the correct code completes the handover, and the parent screen updates live.
+
+https://github.com/user-attachments/assets/e7928e86-b83b-4a42-a324-64cb76f03d5a
+
 ## Why I built it
 
 As a mother, there are days when I have to trust someone else to bring my child home, and I wanted to explore what would make that feel safe. The idea is a pickup service with women partners, where handing the child over is a core feature, not an add-on.
