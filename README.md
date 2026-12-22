@@ -83,5 +83,6 @@ Then open [http://localhost:3000](http://localhost:3000).
 - The receiver is shown as a name and a masked phone number, and is not verified by SMS.
 - Partner identity, vehicle, and background checks are not real.
 - Cloud Functions are not used because they need the paid Blaze plan, which I deferred.
+- After a successful handover, the entered code stays stored in the trip document, where the driver can read it. This is harmless while the status is locked at "handed_over", but a production version should clear it with a server function.
 
 **Do not use real children's data with this prototype until these points are hardened.**
