@@ -10,6 +10,8 @@ Live demo: [mamapickup.vercel.app](https://mamapickup.vercel.app)
 
 A 30-second walkthrough with two accounts: the driver advances the trip, a wrong code is rejected, the correct code completes the handover, and the parent screen updates live.
 
+The demo video was recorded before the check moved to the server; the screens are the same.
+
 https://github.com/user-attachments/assets/e7928e86-b83b-4a42-a324-64cb76f03d5a
 
 ## Why I built it
@@ -55,6 +57,7 @@ The app requires your own Firebase project and a `.env.local` file containing th
 - `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET`
 - `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID`
 - `NEXT_PUBLIC_FIREBASE_APP_ID`
+- `FIREBASE_SERVICE_ACCOUNT_BASE64` — base64-encoded Firebase service account JSON, for server use only. Store it in `.env.local` and never commit it.
 
 The "parent" and "driver" roles are set manually in the Firestore console, not by users.
 
@@ -67,22 +70,23 @@ Then open [http://localhost:3000](http://localhost:3000).
 
 ## Security notes
 
-### Enforced by Firestore security rules
+### Enforced
 
 - Roles can only be set by the project owner in the console.
-- A trip can only be read by its parent and its driver.
-- The handover code can only be read by the parent.
-- Only the trip's driver can update the status, and "handed_over" is accepted only with the correct code.
+- Only the signed-in parent and driver of a trip can read it.
+- Only the assigned driver can change the status, and only to "picked_up", "on_the_way", or "arrived". The browser cannot write "handed_over".
+- Handover is confirmed only by the `/api/handover/confirm` server route using the Firebase Admin SDK. It checks that the caller is signed in, is the assigned driver, the trip is "arrived", and the code is unused and not expired. At most 5 wrong attempts are allowed before the code is locked.
+- The handover code lives in a separate private document that only the parent can read. It is no longer copied into the trip document.
 - Trips cannot be created or deleted from the app.
 - The status cannot be changed after "handed_over".
+- The Firestore rules are in the repo as `firestore.rules` and are published manually in the Firebase console.
+- The server check runs as a Next.js route on Vercel with the Firebase Admin SDK, so Cloud Functions are not needed.
 
 ### Not enforced yet
 
-- Firestore rules cannot count failed attempts, so protection against guessing currently relies on the code length (8 characters).
-- The codes do not expire.
+- Nothing generates codes yet; the code, expiry, and attempts are set by hand in the sample data.
+- The security rules are not covered by automated tests yet.
 - The receiver is shown as a name and a masked phone number, and is not verified by SMS.
 - Partner identity, vehicle, and background checks are not real.
-- Cloud Functions are not used because they need the paid Blaze plan, which I deferred.
-- After a successful handover, the entered code stays stored in the trip document, where the driver can read it. This is harmless while the status is locked at "handed_over", but a production version should clear it with a server function.
 
 **Do not use real children's data with this prototype until these points are hardened.**
