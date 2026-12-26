@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { doc, updateDoc } from "firebase/firestore";
 import AuthButton from "@/components/AuthButton";
-import { db } from "@/lib/firebase";
+import { auth, db } from "@/lib/firebase";
 import { useMyTrip } from "@/lib/useMyTrip";
 
 const statusLabels: Record<string, string> = {
@@ -61,24 +61,65 @@ export default function DriverPage() {
     setIsSubmitting(true);
 
     try {
-      await updateDoc(doc(db, "trips", trip.id), {
-        status: "handed_over",
-        enteredCode: cleanedCode,
+      const user = auth.currentUser;
+      if (!user) {
+        setHandoverError("Please sign in again.");
+        return;
+      }
+
+      const idToken = await user.getIdToken();
+      const response = await fetch("/api/handover/confirm", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${idToken}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ tripId: trip.id, code: cleanedCode }),
       });
-    } catch (error) {
+
+      const result: unknown = await response.json();
+      if (
+        response.ok &&
+        typeof result === "object" &&
+        result !== null &&
+        "ok" in result &&
+        result.ok === true
+      ) {
+        return;
+      }
+
       const errorCode =
-        typeof error === "object" &&
-        error !== null &&
-        "code" in error &&
-        typeof error.code === "string"
-          ? error.code
+        typeof result === "object" &&
+        result !== null &&
+        "error" in result &&
+        typeof result.error === "string"
+          ? result.error
           : "";
+      const attemptsLeft =
+        typeof result === "object" &&
+        result !== null &&
+        "attemptsLeft" in result &&
+        typeof result.attemptsLeft === "number"
+          ? result.attemptsLeft
+          : undefined;
 
       setHandoverError(
-        errorCode === "permission-denied"
-          ? "That code does not match. Do not hand over the child."
-          : "Something went wrong. Please try again.",
+        errorCode === "wrong_code"
+          ? `That code does not match. Do not hand over the child.${attemptsLeft === undefined ? "" : ` ${attemptsLeft} attempts left.`}`
+          : errorCode === "too_many_attempts"
+            ? "Too many wrong attempts. This code is locked. Do not hand over the child."
+            : errorCode === "code_expired"
+              ? "This code has expired. Ask the parent for a new one."
+              : errorCode === "not_arrived"
+                ? "Mark the trip as arrived first."
+                : errorCode === "already_used"
+                  ? "This code was already used."
+                  : errorCode === "not_signed_in"
+                    ? "Please sign in again."
+                    : "Something went wrong. Try again.",
       );
+    } catch {
+      setHandoverError("Something went wrong. Try again.");
     } finally {
       setIsSubmitting(false);
     }
