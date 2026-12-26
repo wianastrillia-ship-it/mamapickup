@@ -27,23 +27,21 @@ As a mother, there are days when I have to trust someone else to bring my child 
 - Emergency contact button
 - Report a problem form
 - The parent screen reads the trip and its status from Firestore in real time
-- The driver screen confirms the handover by writing to Firestore, and Firestore security rules accept or reject it
+- The driver screen submits the handover code to the `/api/handover/confirm` server route, which checks the code and records the handover using the Firebase Admin SDK
 - The parent screen shows the handover code as text and as a QR code. The driver screen can scan the QR code with the phone camera (the scan only fills in the code field, and the driver still presses Confirm) or type the code manually. Camera access needs HTTPS or localhost.
 - Signed-out visitors see a sample-data demo
 
 ## How the handover code is meant to work
 
-The code is 8 characters and is only read by the parent. It is never sent to the driver's browser. The driver asks the receiving adult for the code and submits a guess; Firestore security rules, not browser code, check whether it is correct. Handover can only move the trip from "arrived" to "handed_over". This is a one-way change, so the code can only be used once.
+The code is 8 characters and is stored in a private document that only the parent can read. The parent can show it as text or a QR code for the receiving adult. The driver asks the receiving adult for the code and submits a guess; the `/api/handover/confirm` server route uses the Firebase Admin SDK to check it, not Firestore rules or browser code. Handover can only move the trip from "arrived" to "handed_over". This is a one-way change, so the code can only be used once.
 
 ## What is not built yet
 
 - Real partner and background verification
 - Real emergency calling
 - Real report submission
-- Limiting wrong code attempts
-- Code expiry
 - SMS verification of the receiver
-- The code is a bearer token: anyone who holds it can confirm the handover, and it is not tied to the receiver's identity.
+- The code is a bearer token for the assigned driver: whoever holds it can confirm the handover as that driver, and it is not tied to the receiver's identity.
 - There is no way yet to send the code to the receiver inside the app; the parent forwards the QR code (for example as a screenshot).
 
 ## Tech
