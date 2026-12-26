@@ -1,11 +1,18 @@
 "use client";
 
 import { useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { doc, updateDoc } from "firebase/firestore";
 import AuthButton from "@/components/AuthButton";
 import { auth, db } from "@/lib/firebase";
 import { useMyTrip } from "@/lib/useMyTrip";
+
+const Scanner = dynamic(
+  () =>
+    import("@yudiel/react-qr-scanner").then((module) => module.Scanner),
+  { ssr: false },
+);
 
 const statusLabels: Record<string, string> = {
   picked_up: "Picked up from school",
@@ -17,6 +24,7 @@ const statusLabels: Record<string, string> = {
 export default function DriverPage() {
   const { state, role, trip } = useMyTrip();
   const [code, setCode] = useState("");
+  const [scanning, setScanning] = useState(false);
   const [handoverError, setHandoverError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [statusUpdateError, setStatusUpdateError] = useState("");
@@ -258,6 +266,57 @@ export default function DriverPage() {
                   <p className="mt-4 text-sm leading-relaxed text-[#897969]">
                     Handover is available once the trip status is Arrived.
                   </p>
+                )}
+                {trip.status === "arrived" && !scanning && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setHandoverError("");
+                      setScanning(true);
+                    }}
+                    className="mt-4 w-full rounded-2xl border border-[#e5d8ca] bg-[#faf6f1] px-4 py-3 text-sm font-semibold text-[#765b40] transition hover:bg-[#f4ede4] focus:outline-none focus:ring-2 focus:ring-[#9a7451] focus:ring-offset-2"
+                  >
+                    Scan QR code
+                  </button>
+                )}
+                {trip.status === "arrived" && scanning && (
+                  <div className="mt-4">
+                    <div className="overflow-hidden rounded-2xl bg-black">
+                      <Scanner
+                        formats={["qr_code"]}
+                        constraints={{ facingMode: "environment" }}
+                        styles={{
+                          container: { width: "100%", height: "16rem" },
+                          video: {
+                            width: "100%",
+                            height: "100%",
+                            objectFit: "cover",
+                          },
+                        }}
+                        onScan={(codes) => {
+                          const rawValue = codes[0]?.rawValue;
+                          if (rawValue) {
+                            setCode(rawValue.trim());
+                            setHandoverError("");
+                            setScanning(false);
+                          }
+                        }}
+                        onError={() => {
+                          setScanning(false);
+                          setHandoverError(
+                            "Camera is not available. Enter the code manually.",
+                          );
+                        }}
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setScanning(false)}
+                      className="mt-3 w-full rounded-2xl border border-[#e5d8ca] px-4 py-3 text-sm font-semibold text-[#765b40] transition hover:bg-[#faf6f1] focus:outline-none focus:ring-2 focus:ring-[#9a7451] focus:ring-offset-2"
+                    >
+                      Cancel
+                    </button>
+                  </div>
                 )}
                 <label
                   htmlFor="handover-code"

@@ -5,6 +5,7 @@ import AuthButton from "@/components/AuthButton";
 import { SAMPLE_TRIP } from "@/lib/trip";
 import { useMyTrip } from "@/lib/useMyTrip";
 import Link from "next/link";
+import { QRCodeSVG } from "qrcode.react";
 
 const tripStatuses = [
   "picked_up",
@@ -174,16 +175,32 @@ export default function Home() {
                 Handover code
               </h2>
               {displayCode !== null && (
-                <p
-                  aria-label={`Handover code: ${displayCode}`}
-                  className="mt-4 flex justify-center gap-5 text-4xl font-bold text-[#493a2e]"
-                >
-                  {displayCode.split("").map((digit, index) => (
-                    <span key={`${digit}-${index}`} aria-hidden="true">
-                      {digit}
-                    </span>
-                  ))}
-                </p>
+                <>
+                  <p
+                    aria-label={`Handover code: ${displayCode}`}
+                    className="mt-4 flex justify-center gap-5 text-4xl font-bold text-[#493a2e]"
+                  >
+                    {displayCode.split("").map((digit, index) => (
+                      <span key={`${digit}-${index}`} aria-hidden="true">
+                        {digit}
+                      </span>
+                    ))}
+                  </p>
+                  <div className="mt-4 flex flex-col items-center gap-2">
+                    <div className="rounded-xl bg-white p-3">
+                      <QRCodeSVG
+                        value={displayCode}
+                        size={144}
+                        level="M"
+                        fgColor="#000000"
+                        bgColor="#ffffff"
+                      />
+                    </div>
+                    <p className="text-xs text-[#897969]">
+                      Show this to the driver to scan.
+                    </p>
+                  </div>
+                </>
               )}
               <p className="mt-4 text-sm leading-relaxed text-[#897969]">
                 Give this code only to the adult receiving the child. The driver
