@@ -28,6 +28,7 @@ As a mother, there are days when I have to trust someone else to bring my child 
 - Report a problem form
 - The parent screen reads the trip and its status from Firestore in real time
 - The driver screen confirms the handover by writing to Firestore, and Firestore security rules accept or reject it
+- The parent screen shows the handover code as text and as a QR code. The driver screen can scan the QR code with the phone camera (the scan only fills in the code field, and the driver still presses Confirm) or type the code manually. Camera access needs HTTPS or localhost.
 - Signed-out visitors see a sample-data demo
 
 ## How the handover code is meant to work
@@ -42,6 +43,8 @@ The code is 8 characters and is only read by the parent. It is never sent to the
 - Limiting wrong code attempts
 - Code expiry
 - SMS verification of the receiver
+- The code is a bearer token: anyone who holds it can confirm the handover, and it is not tied to the receiver's identity.
+- There is no way yet to send the code to the receiver inside the app; the parent forwards the QR code (for example as a screenshot).
 
 ## Tech
 
