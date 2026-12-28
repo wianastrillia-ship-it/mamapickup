@@ -8,11 +8,11 @@ Live demo: [mamapickup.vercel.app](https://mamapickup.vercel.app)
 
 ## Demo
 
-A 30-second walkthrough with two accounts: the driver advances the trip, a wrong code is rejected, the correct code completes the handover, and the parent screen updates live.
+A short walkthrough with two screens, the parent screen and the driver's phone: the driver advances the trip, a wrong code is rejected, the driver scans the parent's QR code, the server confirms the handover, and the parent screen updates live.
 
-The demo video was recorded before the check moved to the server; the screens are the same.
+The demo shows the parent screen and the driver's phone: the driver enters a wrong code, then scans the parent's QR code, and the server confirms the handover.
 
-https://github.com/user-attachments/assets/e7928e86-b83b-4a42-a324-64cb76f03d5a
+https://github.com/user-attachments/assets/96fa6e8e-0a10-4c43-ad16-a6c14e351592
 
 ## Why I built it
 
