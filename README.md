@@ -20,6 +20,12 @@ As a mother, there are days when I have to trust someone else to bring my child 
 
 ## What the prototype shows
 
+- Partner  onboarding: a driver applies on/apply with sample data, and an admin approves or rejects on/admin. The server grants the driver role
+
+<img width="673" height="839" alt="Partner application form" src="https://github.com/user-attachments/assets/9aba2bde-5edd-4d47-bd96-fdfe31151239" />
+
+<img width="668" height="756" alt="Admin review card" src="https://github.com/user-attachments/assets/fe9fb202-c571-4ffa-849c-dc0b5104976b" />
+
 - Sign-in with Google
 - A partner application page at `/apply`, where a signed-in user submits their name, phone, vehicle type, and plate. One application per account is stored in the `applications` collection with a "pending" status. After submitting, an optional WhatsApp button opens a prefilled chat.
 - An admin page at `/admin`, where an admin can view pending applications and approve or reject them.
