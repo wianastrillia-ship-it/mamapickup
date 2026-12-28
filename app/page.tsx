@@ -46,11 +46,11 @@ export default function Home() {
     state === "loading"
       ? "Loading..."
       : state === "no-role"
-        ? "Your account has no role yet. The sample view is shown when you are signed out."
+        ? "Your account has no role yet. To drive for Mamapickup, apply as a partner."
         : state === "no-trip"
           ? "No trip is assigned to your account yet."
           : state === "ready" && role === "driver"
-            ? "You are signed in as a driver."
+            ? "Your account has no role yet. To drive for Mamapickup, apply as a partner."
             : "Something went wrong while loading your trip.";
 
   return (
@@ -213,6 +213,15 @@ export default function Home() {
             <p className="text-sm leading-relaxed text-[#897969]">
               {stateMessage}
             </p>
+            {(state === "no-role" ||
+              (state === "ready" && role === "driver")) && (
+              <Link
+                href="/apply"
+                className="mt-4 inline-block text-sm font-semibold text-[#765b40] underline decoration-[#cdb69d] underline-offset-4 hover:text-[#493a2e]"
+              >
+                Apply as a partner
+              </Link>
+            )}
             {state === "ready" && role === "driver" && (
               <Link
                 href="/driver"

@@ -175,26 +175,26 @@ export default function DriverPage() {
           </section>
         )}
 
-        {state === "no-role" && (
-          <p className="px-1">Your account does not have a driver role.</p>
+        {(state === "no-role" ||
+          (state === "ready" && role !== "driver")) && (
+          <section className="rounded-3xl border border-[#f0e5d9] bg-white p-5 shadow-[0_8px_24px_rgba(74,49,26,0.07)] sm:p-6">
+            <p>This page is for approved drivers.</p>
+            <Link
+              href="/apply"
+              className="mt-4 inline-block text-sm font-semibold text-[#765b40] underline decoration-[#cdb69d] underline-offset-4 hover:text-[#493a2e]"
+            >
+              Apply as a partner
+            </Link>
+            <div className="mt-4">
+              <AuthButton />
+            </div>
+          </section>
         )}
 
         {state === "no-trip" && <p className="px-1">No trip found.</p>}
 
         {state === "error" && (
           <p className="px-1">Something went wrong. Please try again.</p>
-        )}
-
-        {state === "ready" && role === "parent" && (
-          <section className="rounded-3xl border border-[#f0e5d9] bg-white p-5 shadow-[0_8px_24px_rgba(74,49,26,0.07)] sm:p-6">
-            <p>You are signed in as a parent.</p>
-            <Link
-              href="/"
-              className="mt-4 inline-block text-sm font-semibold text-[#765b40] underline decoration-[#cdb69d] underline-offset-4 hover:text-[#493a2e]"
-            >
-              Go to parent view
-            </Link>
-          </section>
         )}
 
         {state === "ready" && role === "driver" && trip && (
