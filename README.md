@@ -28,7 +28,7 @@ As a mother, there are days when I have to trust someone else to bring my child 
 
 - Sign-in with Google
 - A partner application page at `/apply`, where a signed-in user submits their name, phone, vehicle type, and plate. One application per account is stored in the `applications` collection with a "pending" status. After submitting, an optional WhatsApp button opens a prefilled chat.
-- An admin page at `/admin`, where an admin can view pending applications and approve or reject them.
+- An admin page at `/admin`, where an admin can view pending applications and approve or reject them. Admins can open a WhatsApp chat with an applicant from their application card using the phone number they provided.
 - Driver partner card
 - Trip status timeline
 - Handover code
@@ -45,6 +45,7 @@ The code is 8 characters and is stored in a private document that only the paren
 
 ## What is not built yet
 
+- Review is manual, one application at a time.
 - Real partner and background verification
 - Real emergency calling
 - Real report submission

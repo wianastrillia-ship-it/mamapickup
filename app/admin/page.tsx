@@ -276,6 +276,10 @@ export default function AdminPage() {
           listState === "loaded" &&
           applications.map((application) => {
             const isProcessing = processingIds.has(application.id);
+            const digitsOnlyPhone = application.phone.replace(/\D/g, "");
+            const whatsappPhone = digitsOnlyPhone.startsWith("0")
+              ? `62${digitsOnlyPhone.slice(1)}`
+              : digitsOnlyPhone;
             return (
               <section
                 key={application.id}
@@ -340,6 +344,16 @@ export default function AdminPage() {
                   >
                     Reject
                   </button>
+                  {whatsappPhone.length >= 8 && (
+                    <a
+                      href={`https://wa.me/${whatsappPhone}?text=${encodeURIComponent("Hi, this is Mamapickup about your partner application.")}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-full rounded-2xl border border-[#e5d8ca] bg-[#faf6f1] px-4 py-3 text-sm font-semibold text-[#765b40] transition hover:bg-[#f4ede4] focus:outline-none focus:ring-2 focus:ring-[#9a7451] focus:ring-offset-2"
+                    >
+                      Open WhatsApp
+                    </a>
+                  )}
                 </div>
               </section>
             );
