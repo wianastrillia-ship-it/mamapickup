@@ -323,33 +323,35 @@ export default function AdminPage() {
                   </p>
                 )}
 
-                <div className="mt-5 flex gap-3">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      void reviewApplication(application.id, "approve")
-                    }
-                    disabled={isProcessing}
-                    className="w-full rounded-2xl bg-[#9a7451] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#805d3d] focus:outline-none focus:ring-2 focus:ring-[#9a7451] focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-[#d7cabb] disabled:text-[#fffdfb]"
-                  >
-                    Approve
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      void reviewApplication(application.id, "reject")
-                    }
-                    disabled={isProcessing}
-                    className="w-full rounded-2xl border border-[#e5d8ca] bg-[#faf6f1] px-4 py-3 text-sm font-semibold text-[#765b40] transition hover:bg-[#f4ede4] focus:outline-none focus:ring-2 focus:ring-[#9a7451] focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
-                  >
-                    Reject
-                  </button>
+                <div className="mt-5 space-y-3">
+                  <div className="flex gap-3">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void reviewApplication(application.id, "approve")
+                      }
+                      disabled={isProcessing}
+                      className="w-full rounded-2xl bg-[#9a7451] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#805d3d] focus:outline-none focus:ring-2 focus:ring-[#9a7451] focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-[#d7cabb] disabled:text-[#fffdfb]"
+                    >
+                      Approve
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void reviewApplication(application.id, "reject")
+                      }
+                      disabled={isProcessing}
+                      className="w-full rounded-2xl border border-[#e5d8ca] bg-[#faf6f1] px-4 py-3 text-sm font-semibold text-[#765b40] transition hover:bg-[#f4ede4] focus:outline-none focus:ring-2 focus:ring-[#9a7451] focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      Reject
+                    </button>
+                  </div>
                   {whatsappPhone.length >= 8 && (
                     <a
                       href={`https://wa.me/${whatsappPhone}?text=${encodeURIComponent("Hi, this is Mamapickup about your partner application.")}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="w-full rounded-2xl border border-[#e5d8ca] bg-[#faf6f1] px-4 py-3 text-sm font-semibold text-[#765b40] transition hover:bg-[#f4ede4] focus:outline-none focus:ring-2 focus:ring-[#9a7451] focus:ring-offset-2"
+                      className="block w-full whitespace-nowrap rounded-2xl border border-[#e5d8ca] bg-[#faf6f1] px-4 py-3 text-center text-sm font-semibold text-[#765b40] transition hover:bg-[#f4ede4] focus:outline-none focus:ring-2 focus:ring-[#9a7451] focus:ring-offset-2"
                     >
                       Open WhatsApp
                     </a>
